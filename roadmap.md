@@ -1,0 +1,6 @@
+- [x] Add supplier revision review with item changes and entire-order rejection preview.
+- [x] Apply accepted revisions and route to the next action based on payment mode.
+- [x] Rename payment modes everywhere and put Before Delivery first during creation.
+- [x] Verify revision flows and focused rules tests.- [x] Regroup sidebar: Orders (Purchase Orders, Invoice Financing, BNPL Orders) and Suppliers (My Suppliers, FINA Network).
+- [x] FINA Network: explore, supplier profile, requirement flow, status view, My Requests with Edit & Resubmit.
+- [ ] Invoice Financing is a read-only sample list; a create flow waits on its requirements.
