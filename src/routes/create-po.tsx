@@ -672,7 +672,6 @@ function CreatePoPage() {
                         <PoOrderStep
                           value={orderDetails}
                           onChange={setOrderDetails}
-                          currency={poDocument?.currency}
                           revealErrors={reveal}
                         />
                       )}

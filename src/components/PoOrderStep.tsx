@@ -1,5 +1,5 @@
 import { useState, type HTMLAttributes } from "react";
-import { ChevronDown, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { Field, INPUT_CLASS, INPUT_ERROR_CLASS } from "@/components/FormField";
 import { cn } from "@/lib/utils";
 import {
@@ -68,13 +68,10 @@ const TABLE_COLUMNS: { key: ItemKey; label: string; width: string; placeholder: 
 export function PoOrderStep({
   value,
   onChange,
-  currency = "",
   revealErrors = false,
 }: {
   value: PoOrderDetails;
   onChange: (details: PoOrderDetails) => void;
-  /** The currency printed on the PO; orders are financed in SAR. */
-  currency?: string;
   /** Set when the user tries to continue while the step is incomplete. */
   revealErrors?: boolean;
 }) {
@@ -206,13 +203,6 @@ export function PoOrderStep({
           </p>
         )}
       </div>
-
-      {currency && currency !== "SAR" && (
-        <p className="mt-3 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-[13px] leading-relaxed text-foreground">
-          <TriangleAlert className="mt-0.5 h-4 w-4 flex-none text-amber-500" />
-          Your PO is in {currency}. Prices weren't converted, so enter them in SAR.
-        </p>
-      )}
 
       {value.items.length === 0 ? (
         <p
