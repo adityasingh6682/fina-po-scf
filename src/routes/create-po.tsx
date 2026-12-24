@@ -177,7 +177,7 @@ function ConfirmSheet({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={body ? "sm:max-w-lg" : "sm:max-w-md"}>
+      <DialogContent className={body ? "sm:max-w-[464px]" : "sm:max-w-md"}>
         <DialogHeader>
           {check}
           <DialogTitle>{title}</DialogTitle>
