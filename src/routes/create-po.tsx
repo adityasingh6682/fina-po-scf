@@ -177,7 +177,7 @@ function ConfirmSheet({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={body ? "sm:max-w-[640px]" : "sm:max-w-md"}>
         <DialogHeader>
           {check}
           <DialogTitle>{title}</DialogTitle>
@@ -345,7 +345,7 @@ function CreatePoPage() {
       <p className="text-[15px] font-semibold text-foreground">
         Next, share FINA's billing details
       </p>
-      <p className="mt-1 break-words text-[14px] leading-relaxed text-muted-foreground">
+      <p className="mt-1 text-pretty break-words text-[14px] leading-relaxed text-muted-foreground">
         {supplierName} must make the tax invoice out to FINA, not to your company.
       </p>
       <BillingActions

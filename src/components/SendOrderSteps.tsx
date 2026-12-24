@@ -104,7 +104,7 @@ function Step({
   );
 }
 
-const DETAIL = "mt-1 break-words text-[14px] leading-relaxed text-muted-foreground";
+const DETAIL = "mt-1 text-pretty break-words text-[14px] leading-relaxed text-muted-foreground";
 
 /** What sending the order sets off: the supplier approves it, then invoices FINA. */
 export function SendOrderSteps({
