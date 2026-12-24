@@ -7,7 +7,6 @@ import {
   CircleCheck,
   CreditCard,
   FileText,
-  ReceiptText,
   Globe,
   MapPin,
   Share2,
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Sidebar } from "@/components/Sidebar";
+import { BillingActions, SendOrderSteps } from "@/components/SendOrderSteps";
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
 import { FinaButton } from "@/components/FinaButton";
 import {
@@ -134,7 +134,7 @@ function ConfirmSheet({
   onOpenChange,
   title,
   description,
-  note,
+  body,
   confirm,
   cancel,
 }: {
@@ -142,19 +142,13 @@ function ConfirmSheet({
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
-  /** Something the user has to know before confirming, set apart from the description. */
-  note?: ReactNode;
+  /** Anything that needs more than a sentence, shown under the description. */
+  body?: ReactNode;
   /** The recommended action — listed first on phones, last on desktop. */
   confirm: ReactNode;
   cancel: ReactNode;
 }) {
   const isMobile = useIsMobile();
-  const noteBox = note && (
-    <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-left">
-      <ReceiptText aria-hidden className="mt-0.5 h-5 w-5 flex-none text-amber-500" />
-      <div className="min-w-0 flex-1">{note}</div>
-    </div>
-  );
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
@@ -163,7 +157,7 @@ function ConfirmSheet({
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription className="leading-relaxed">{description}</DrawerDescription>
           </DrawerHeader>
-          {noteBox && <div className="px-4 pb-1">{noteBox}</div>}
+          {body && <div className="px-4 pb-3 pt-2">{body}</div>}
           <DrawerFooter className="flex-col gap-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {confirm}
             {cancel}
@@ -179,7 +173,7 @@ function ConfirmSheet({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="leading-relaxed">{description}</DialogDescription>
         </DialogHeader>
-        {noteBox}
+        {body && <div className="py-2">{body}</div>}
         <DialogFooter className="gap-3 sm:justify-end">
           {cancel}
           {confirm}
@@ -336,6 +330,22 @@ function CreatePoPage() {
     }
   };
   const supplierName = supplier?.company ?? "your supplier";
+  /** The one thing left for the buyer to do once the order is sent. */
+  const billingReminder = (
+    <div className="min-w-0 border-t border-border pt-5 text-center">
+      <p className="text-[15px] font-semibold text-foreground">
+        Next, share FINA's billing details
+      </p>
+      <p className="mt-1 text-balance break-words text-[14px] leading-relaxed text-muted-foreground">
+        {supplierName} must make the tax invoice out to FINA, not to your company.
+      </p>
+      <BillingActions
+        supplierPhone={supplier?.phone}
+        poReference={orderDetails.reference}
+        className="mt-3 justify-center"
+      />
+    </div>
+  );
 
   const canNext =
     step === 0
@@ -624,7 +634,7 @@ function CreatePoPage() {
                           className="inline-flex h-9 flex-none items-center gap-1.5 rounded-full border border-brand/50 bg-card px-3 text-[13px] font-semibold text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-brand/25"
                         >
                           <FileText className="h-4 w-4 text-brand" />
-                          {docOpen && canDockDoc ? "Hide PO" : "View PO"}
+                          {docOpen && canDockDoc ? "Hide Uploaded File" : "View Uploaded File"}
                         </button>
                       )}
                     </div>
@@ -753,18 +763,15 @@ function CreatePoPage() {
         <ConfirmSheet
           open={confirmSendOpen}
           onOpenChange={setConfirmSendOpen}
-          title="Send to Supplier"
-          description={`${supplier?.contact ? `${supplier.contact} (${supplier.phone})` : (supplier?.phone ?? "Your contact")} at ${supplierName.replace(/\.+$/, "")} will get a link to approve this purchase order. Please confirm all details are correct.`}
-          note={
-            <>
-              <p className="text-[14px] font-semibold leading-snug text-foreground">
-                Your supplier must bill SILQ
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                The invoice for this order has to be made out to{" "}
-                <span className="font-semibold text-foreground">SILQ</span>, not to your company.
-              </p>
-            </>
+          title={`Send to ${supplierName}?`}
+          description="Here's what happens next."
+          body={
+            <SendOrderSteps
+              supplierName={supplierName}
+              contactName={supplier?.contact}
+              supplierPhone={supplier?.phone}
+              poReference={orderDetails.reference}
+            />
           }
           confirm={
             <FinaButton
@@ -780,7 +787,7 @@ function CreatePoPage() {
             <FinaButton
               variant="tertiary"
               size="md"
-              className="h-[50px] w-full md:h-10 md:w-auto"
+              className="h-[50px] w-full border-transparent bg-transparent md:h-10 md:w-auto"
               onClick={() => setConfirmSendOpen(false)}
             >
               Keep Reviewing
@@ -830,6 +837,7 @@ function CreatePoPage() {
                   once they take action.
                 </DrawerDescription>
               </DrawerHeader>
+              <div className="px-4 pb-3 pt-1">{billingReminder}</div>
               <DrawerFooter className="gap-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
                 <FinaButton
                   variant="primary"
@@ -837,7 +845,7 @@ function CreatePoPage() {
                   className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
                   onClick={sharePoLink}
                 >
-                  <Share2 className="h-4 w-4" /> Share Link with Supplier
+                  <Share2 className="h-4 w-4" /> Share Order Link
                 </FinaButton>
                 <FinaButton
                   variant="secondary"
@@ -845,7 +853,7 @@ function CreatePoPage() {
                   className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
                   onClick={viewPo}
                 >
-                  View Purchase Order <ChevronRight className="h-4 w-4" />
+                  View Purchase Order
                 </FinaButton>
               </DrawerFooter>
             </DrawerContent>
@@ -865,6 +873,7 @@ function CreatePoPage() {
                   once they take action.
                 </DialogDescription>
               </DialogHeader>
+              <div className="py-2">{billingReminder}</div>
               <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                 <FinaButton
                   variant="primary"
@@ -872,7 +881,7 @@ function CreatePoPage() {
                   className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
                   onClick={sharePoLink}
                 >
-                  <Share2 className="h-4 w-4" /> Share Link with Supplier
+                  <Share2 className="h-4 w-4" /> Share Order Link
                 </FinaButton>
                 <FinaButton
                   variant="secondary"
@@ -880,7 +889,7 @@ function CreatePoPage() {
                   className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
                   onClick={viewPo}
                 >
-                  View Purchase Order <ChevronRight className="h-4 w-4" />
+                  View Purchase Order
                 </FinaButton>
               </div>
             </DialogContent>

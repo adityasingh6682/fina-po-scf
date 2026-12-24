@@ -76,7 +76,7 @@ const STEP_SECTIONS: Record<number, PoSection[]> = {
   5: ["supplier", "order", "delivery"],
 };
 
-/** The parts of a readable PO that belong to a step, so View PO points at them directly. */
+/** The parts of a readable PO that belong to a step, so View Uploaded File points at them directly. */
 export const regionsForStep = (step: number, regions: PoRegion[]): PoRegion[] =>
   regions.filter((r) => STEP_SECTIONS[step]?.includes(r.section));
 

@@ -349,7 +349,7 @@ export function PoDocumentPanel({
     >
       <div className="flex items-center gap-3 border-b border-border py-3 pl-4 pr-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-semibold text-foreground">Your Purchase Order</h2>
+          <h2 className="text-[15px] font-semibold text-foreground">Uploaded File</h2>
           <FileName file={file} />
         </div>
         <button
@@ -385,7 +385,7 @@ export function PoDocumentSheet({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="h-[88dvh]">
           <DrawerHeader className="gap-0.5 pb-3 text-left">
-            <DrawerTitle className="text-[16px]">Your Purchase Order</DrawerTitle>
+            <DrawerTitle className="text-[16px]">Uploaded File</DrawerTitle>
             <DrawerDescription asChild>
               <div>
                 <FileName file={file} />
@@ -401,7 +401,7 @@ export function PoDocumentSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[85vh] max-w-2xl flex-col gap-0 overflow-hidden p-0">
         <div className="border-b border-border px-5 py-4 pr-12">
-          <DialogTitle className="text-[16px]">Your Purchase Order</DialogTitle>
+          <DialogTitle className="text-[16px]">Uploaded File</DialogTitle>
           <DialogDescription asChild>
             <div className="mt-1">
               <FileName file={file} />
