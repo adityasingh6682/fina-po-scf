@@ -128,10 +128,11 @@ const SECTION_STEP: Record<PoReviewSection, number> = {
   repayment: 4,
 };
 
-/** A confirmation that slides up as a sheet on phones and opens as a dialog on larger screens. */
+/** Asks for, or reports, a confirmation: a sheet on phones and a dialog on larger screens. */
 function ConfirmSheet({
   open,
   onOpenChange,
+  success,
   title,
   description,
   body,
@@ -140,6 +141,8 @@ function ConfirmSheet({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Marks something as done, with a check above the title. */
+  success?: boolean;
   title: string;
   description: string;
   /** Anything that needs more than a sentence, shown under the description. */
@@ -149,11 +152,17 @@ function ConfirmSheet({
   cancel: ReactNode;
 }) {
   const isMobile = useIsMobile();
+  const check = success && (
+    <span className="mb-3 grid h-11 w-11 place-items-center rounded-full bg-success text-success-foreground">
+      <Check aria-hidden className="h-6 w-6" strokeWidth={2.5} />
+    </span>
+  );
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
           <DrawerHeader className="text-left">
+            {check}
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription className="leading-relaxed">{description}</DrawerDescription>
           </DrawerHeader>
@@ -170,6 +179,7 @@ function ConfirmSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
+          {check}
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="leading-relaxed">{description}</DialogDescription>
         </DialogHeader>
@@ -194,7 +204,6 @@ function CreatePoPage() {
   /** The uploaded document stays one tap away on every step after the upload. */
   const [docOpen, setDocOpen] = useState(false);
   const canDockDoc = useCanDockDocument();
-  const isMobile = useIsMobile();
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { entry } = Route.useSearch();
@@ -332,17 +341,17 @@ function CreatePoPage() {
   const supplierName = supplier?.company ?? "your supplier";
   /** The one thing left for the buyer to do once the order is sent. */
   const billingReminder = (
-    <div className="min-w-0 border-t border-border pt-5 text-center">
+    <div className="min-w-0 border-t border-border pt-5 text-left">
       <p className="text-[15px] font-semibold text-foreground">
         Next, share FINA's billing details
       </p>
-      <p className="mt-1 text-balance break-words text-[14px] leading-relaxed text-muted-foreground">
+      <p className="mt-1 break-words text-[14px] leading-relaxed text-muted-foreground">
         {supplierName} must make the tax invoice out to FINA, not to your company.
       </p>
       <BillingActions
         supplierPhone={supplier?.phone}
         poReference={orderDetails.reference}
-        className="mt-3 justify-center"
+        className="mt-3"
       />
     </div>
   );
@@ -822,79 +831,34 @@ function CreatePoPage() {
           }
         />
 
-        {isMobile ? (
-          <Drawer open={sentOpen} onOpenChange={setSentOpen}>
-            <DrawerContent>
-              <DrawerHeader className="text-center">
-                <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-success-foreground">
-                  <Check className="h-8 w-8" strokeWidth={2.5} />
-                </span>
-                <DrawerTitle className="mt-5 text-[18px] font-bold text-foreground">
-                  Order submitted successfully
-                </DrawerTitle>
-                <DrawerDescription className="mt-2 min-w-0 break-words text-[14px] leading-relaxed">
-                  Your purchase order has been sent to {supplierName} for review. You'll be notified
-                  once they take action.
-                </DrawerDescription>
-              </DrawerHeader>
-              <div className="px-4 pb-3 pt-1">{billingReminder}</div>
-              <DrawerFooter className="gap-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-                <FinaButton
-                  variant="primary"
-                  size="md"
-                  className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
-                  onClick={sharePoLink}
-                >
-                  <Share2 className="h-4 w-4" /> Share Order Link
-                </FinaButton>
-                <FinaButton
-                  variant="secondary"
-                  size="md"
-                  className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
-                  onClick={viewPo}
-                >
-                  View Purchase Order
-                </FinaButton>
-              </DrawerFooter>
-            </DrawerContent>
-          </Drawer>
-        ) : (
-          <Dialog open={sentOpen} onOpenChange={setSentOpen}>
-            <DialogContent className="w-[calc(100%-2rem)] max-w-[600px] grid-cols-[minmax(0,1fr)]">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success text-success-foreground">
-                <Check className="h-8 w-8" strokeWidth={2.5} />
-              </span>
-              <DialogHeader className="min-w-0 items-center text-center sm:text-center">
-                <DialogTitle className="text-[18px] font-bold text-foreground">
-                  Order submitted successfully
-                </DialogTitle>
-                <DialogDescription className="mt-1 w-full min-w-0 break-words text-[14px] leading-relaxed">
-                  Your purchase order has been sent to {supplierName} for review. You'll be notified
-                  once they take action.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="py-2">{billingReminder}</div>
-              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-                <FinaButton
-                  variant="primary"
-                  size="md"
-                  className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
-                  onClick={sharePoLink}
-                >
-                  <Share2 className="h-4 w-4" /> Share Order Link
-                </FinaButton>
-                <FinaButton
-                  variant="secondary"
-                  size="md"
-                  className="h-auto min-h-10 w-full min-w-0 whitespace-normal py-2"
-                  onClick={viewPo}
-                >
-                  View Purchase Order
-                </FinaButton>
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
+        <ConfirmSheet
+          open={sentOpen}
+          onOpenChange={setSentOpen}
+          success
+          title="Order submitted successfully"
+          description={`Your purchase order has been sent to ${supplierName} for review. You'll be notified once they take action.`}
+          body={billingReminder}
+          confirm={
+            <FinaButton
+              variant="primary"
+              size="md"
+              className="h-[50px] w-full md:h-10 md:w-auto"
+              onClick={sharePoLink}
+            >
+              <Share2 className="h-4 w-4" /> Share Order Link
+            </FinaButton>
+          }
+          cancel={
+            <FinaButton
+              variant="tertiary"
+              size="md"
+              className="h-[50px] w-full border-transparent bg-transparent md:h-10 md:w-auto"
+              onClick={viewPo}
+            >
+              View Purchase Order
+            </FinaButton>
+          }
+        />
 
         <CameraCapture
           open={cameraOpen}
